@@ -689,6 +689,19 @@ class ProductDetailSerializer(serializers.ModelSerializer):
         recipe_items_data = validated_data.pop('recipe_items', None)
         additional_prices_data = validated_data.pop('additional_prices', None)
 
+        # Авто-восстановление is_available при пополнении остатка
+        new_stock = validated_data.get('stock_quantity')
+        if new_stock is not None and new_stock > Decimal('0'):
+            if 'is_available' not in validated_data:
+                validated_data['is_available'] = True
+            elif (
+                not validated_data['is_available']
+                and not instance.is_available
+                and new_stock > instance.stock_quantity
+            ):
+                # Мобильный клиент при PUT может прислать устаревший is_available=False из GET
+                validated_data['is_available'] = True
+
         # Обновляем поля товара
         instance = super().update(instance, validated_data)
 

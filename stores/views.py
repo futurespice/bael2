@@ -1074,7 +1074,8 @@ class StoreViewSet(viewsets.ModelViewSet):
                 )
                 # Возвращаем товар на склад атомарно
                 Product.objects.filter(pk=item.product_id).update(
-                    stock_quantity=F('stock_quantity') + item.quantity
+                    stock_quantity=F('stock_quantity') + item.quantity,
+                    is_available=True,
                 )
 
             deleted_items.delete()
@@ -1150,7 +1151,8 @@ class StoreViewSet(viewsets.ModelViewSet):
 
                     # Возвращаем на склад атомарно
                     Product.objects.filter(pk=product.pk).update(
-                        stock_quantity=F('stock_quantity') + removed_qty
+                        stock_quantity=F('stock_quantity') + removed_qty,
+                        is_available=True,
                     )
 
                     removed_info.append({
@@ -1195,7 +1197,8 @@ class StoreViewSet(viewsets.ModelViewSet):
 
                     # Возвращаем на склад атомарно
                     Product.objects.filter(pk=product.pk).update(
-                        stock_quantity=F('stock_quantity') + remaining_to_remove
+                        stock_quantity=F('stock_quantity') + remaining_to_remove,
+                        is_available=True,
                     )
 
                     modified_info.append({

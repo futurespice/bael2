@@ -707,9 +707,10 @@ class ProductionService:
 
         # Обновляем склад атомарно (F-expression предотвращает race condition).
         Product.objects.filter(pk=product.pk).update(
-            stock_quantity=F('stock_quantity') + result.quantity_produced
+            stock_quantity=F('stock_quantity') + result.quantity_produced,
+            is_available=True,
         )
-        product.refresh_from_db(fields=['stock_quantity'])
+        product.refresh_from_db(fields=['stock_quantity', 'is_available'])
         product.update_average_cost_price()
 
         return batch
@@ -754,9 +755,10 @@ class ProductionService:
 
         # Обновляем склад атомарно (F-expression предотвращает race condition).
         Product.objects.filter(pk=product.pk).update(
-            stock_quantity=F('stock_quantity') + result.quantity_produced
+            stock_quantity=F('stock_quantity') + result.quantity_produced,
+            is_available=True,
         )
-        product.refresh_from_db(fields=['stock_quantity'])
+        product.refresh_from_db(fields=['stock_quantity', 'is_available'])
         product.update_average_cost_price()
 
         return batch

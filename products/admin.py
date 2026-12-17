@@ -1,6 +1,8 @@
 # apps/products/admin.py - ИСПРАВЛЕНО v3.1
 """Django Admin для products (ВСЕ ОШИБКИ ФОРМАТИРОВАНИЯ ИСПРАВЛЕНЫ)."""
 
+from decimal import Decimal
+
 from django.contrib import admin
 from django.utils.html import format_html
 
@@ -286,6 +288,17 @@ class ProductAdmin(admin.ModelAdmin):
         )
 
     profit_display.short_description = 'Прибыль/шт'
+
+    def save_model(self, request, obj, form, change):
+        """Авто-восстановление is_available при пополнении stock_quantity в админке."""
+        if (
+            change
+            and 'stock_quantity' in form.changed_data
+            and obj.stock_quantity > Decimal('0')
+            and 'is_available' not in form.changed_data
+        ):
+            obj.is_available = True
+        super().save_model(request, obj, form, change)
 
 
 # =============================================================================
